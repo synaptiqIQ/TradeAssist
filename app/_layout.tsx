@@ -36,6 +36,10 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="intake/index"
+          options={{ title: 'Customer Intake Flow' }}
+        />
         <Stack.Screen name="enquiry/[id]" options={{ title: 'Enquiry' }} />
         <Stack.Screen name="booking/[id]" options={{ title: 'Booking' }} />
         <Stack.Screen name="customer/[id]" options={{ title: 'Customer' }} />

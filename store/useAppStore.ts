@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { mockBookings } from '@/data/mockBookings';
 import { mockCustomers } from '@/data/mockCustomers';
 import { mockEnquiries } from '@/data/mockEnquiries';
+import { generateMockQualifiedSummary } from '@/data/mockIntakeAgent';
 import { getSuggestedResponse } from '@/data/mockResponses';
 import {
   Booking,
@@ -10,6 +11,7 @@ import {
   BusinessProfile,
   Customer,
   Enquiry,
+  IntakeSession,
   TradeType,
   TRADE_TYPES,
   Urgency,
@@ -22,6 +24,7 @@ interface AppState {
   enquiries: Enquiry[];
   bookings: Booking[];
   customers: Customer[];
+  intakeSessions: IntakeSession[];
   completeOnboarding: (profile: Omit<BusinessProfile, 'onboardingComplete'>) => void;
   resetOnboarding: () => void;
   updateBusinessProfile: (updates: Partial<Omit<BusinessProfile, 'onboardingComplete'>>) => void;
@@ -43,6 +46,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   enquiries: mockEnquiries,
   bookings: mockBookings,
   customers: mockCustomers,
+  intakeSessions: [],
 
   completeOnboarding: (profile) => {
     set({
@@ -87,6 +91,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   addEnquiryFromWebForm: (payload) => {
     const customerId = `cust-${Date.now()}`;
     const enquiryId = `enq-${Date.now()}`;
+    const intakeSessionId = payload.intakeSessionId ?? `session-${Date.now()}`;
+    const rawAnswers = payload.rawAnswers ?? payload.extensionAnswers ?? {};
+    const qualifiedSummary =
+      payload.qualifiedSummary ??
+      generateMockQualifiedSummary({
+        trade: payload.trade,
+        urgency: payload.urgency,
+        serviceType: payload.serviceType,
+        description: payload.description,
+        rawAnswers,
+      });
+
     const customer: Customer = {
       id: customerId,
       name: payload.name,
@@ -104,14 +120,37 @@ export const useAppStore = create<AppState>((set, get) => ({
       photoUrls: payload.photoNames.map(
         (name, index) => `https://picsum.photos/seed/${name}-${index}/200`,
       ),
-      extensionAnswers: payload.extensionAnswers,
+      rawAnswers,
+      extensionAnswers: payload.extensionAnswers ?? rawAnswers,
+      intakeSessionId,
+      serviceType: payload.serviceType,
+      qualifiedSummary,
+      tradeCategory: undefined,
       status: 'new',
       createdAt: new Date().toISOString(),
+    };
+
+    const intakeSession: IntakeSession = {
+      id: intakeSessionId,
+      businessId: payload.businessId ?? 'biz-1',
+      businessName: payload.businessName ?? 'TradeAssist Demo Business',
+      trade: payload.trade,
+      serviceType: payload.serviceType,
+      answers: rawAnswers,
+      photoNames: payload.photoNames,
+      customerName: payload.name,
+      customerPhone: payload.phone,
+      customerEmail: payload.email,
+      customerAddress: payload.address,
+      preferredDateTime: payload.preferredDateTime,
+      notes: payload.description,
+      submittedAt: new Date().toISOString(),
     };
 
     set((state) => ({
       customers: [...state.customers, customer],
       enquiries: [enquiry, ...state.enquiries],
+      intakeSessions: [intakeSession, ...state.intakeSessions],
     }));
 
     return enquiryId;
@@ -124,7 +163,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   getBookingById: (id) => get().bookings.find((booking) => booking.id === id),
 
   getSuggestedResponseText: (enquiryId) => {
-    return getSuggestedResponse(enquiryId)?.text ?? 'Thanks for your enquiry. We will be in touch shortly.';
+    const enquiry = get().enquiries.find((item) => item.id === enquiryId);
+    return (
+      enquiry?.qualifiedSummary?.suggestedResponse ??
+      getSuggestedResponse(enquiryId)?.text ??
+      'Thanks for your enquiry. We will be in touch shortly.'
+    );
   },
 
   getNewEnquiries: () =>

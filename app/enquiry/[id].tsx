@@ -2,13 +2,21 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Text } from 'react-native-paper';
+import { Button, Card, List, Text } from 'react-native-paper';
 
 import { AISuggestedResponse } from '@/components/AISuggestedResponse';
 import { UrgencyBadge } from '@/components/UrgencyBadge';
 import { useAppStore } from '@/store/useAppStore';
 import { TRADE_LABELS } from '@/types';
 import { formatDisplayDateTime } from '@/utils/dates';
+
+const ACTION_LABELS: Record<string, string> = {
+  accept: 'Accept job',
+  reject: 'Reject job',
+  follow_up: 'Follow up with customer',
+  book_site_visit: 'Book site visit',
+  request_more_info: 'Request more information',
+};
 
 export default function EnquiryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -105,6 +113,73 @@ export default function EnquiryDetailScreen() {
 
       <AISuggestedResponse value={responseText} onChangeText={setResponseText} />
 
+      {enquiry.qualifiedSummary ? (
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text variant="titleMedium" style={styles.sectionHeading}>
+              AI-qualified summary
+            </Text>
+            <Text variant="bodyLarge" style={styles.value}>
+              {enquiry.qualifiedSummary.headline}
+            </Text>
+            <Text variant="bodyMedium" style={styles.value}>
+              {enquiry.qualifiedSummary.summary}
+            </Text>
+            <Text variant="bodyMedium" style={styles.metric}>
+              Urgency score: {enquiry.qualifiedSummary.urgencyScore}/100 (
+              {enquiry.qualifiedSummary.urgencyLabel})
+            </Text>
+            <Text variant="bodyMedium" style={styles.metric}>
+              Recommended next action:{' '}
+              {ACTION_LABELS[enquiry.qualifiedSummary.recommendedNextAction] ??
+                enquiry.qualifiedSummary.recommendedNextAction}
+            </Text>
+            <Text variant="bodyMedium" style={styles.label}>
+              Suggested response
+            </Text>
+            <Text variant="bodySmall">{enquiry.qualifiedSummary.suggestedResponse}</Text>
+          </Card.Content>
+        </Card>
+      ) : null}
+
+      <Card style={styles.card}>
+        <Card.Content>
+          <Text variant="titleMedium" style={styles.sectionHeading}>
+            Raw customer answers
+          </Text>
+          {Object.keys(enquiry.rawAnswers ?? {}).length === 0 ? (
+            <Text variant="bodySmall" style={styles.muted}>
+              No structured answers collected.
+            </Text>
+          ) : (
+            Object.entries(enquiry.rawAnswers).map(([key, value]) => (
+              <List.Item
+                key={key}
+                title={key}
+                description={typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value}
+                left={(props) => <List.Icon {...props} icon="clipboard-text-outline" />}
+                style={styles.answerItem}
+              />
+            ))
+          )}
+        </Card.Content>
+      </Card>
+
+      {enquiry.qualifiedSummary?.missingInformationWarnings?.length ? (
+        <Card style={styles.card}>
+          <Card.Content>
+            <Text variant="titleMedium" style={styles.sectionHeading}>
+              Missing information warnings
+            </Text>
+            {enquiry.qualifiedSummary.missingInformationWarnings.map((warning) => (
+              <Text key={warning} variant="bodySmall" style={styles.warning}>
+                - {warning}
+              </Text>
+            ))}
+          </Card.Content>
+        </Card>
+      ) : null}
+
       <View style={styles.actions}>
         <Button
           mode="contained"
@@ -137,7 +212,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
   customerName: {
     fontWeight: '700',
@@ -176,6 +251,23 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   actionButton: {
+    marginBottom: 4,
+  },
+  sectionHeading: {
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  metric: {
+    marginBottom: 4,
+  },
+  muted: {
+    opacity: 0.7,
+  },
+  answerItem: {
+    paddingHorizontal: 0,
+  },
+  warning: {
+    color: '#B71C1C',
     marginBottom: 4,
   },
 });

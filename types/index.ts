@@ -22,6 +22,12 @@ export type TradeType =
   | 'other';
 export type Urgency = 'low' | 'medium' | 'high' | 'emergency';
 export type EnquiryStatus = 'new' | 'responded' | 'converted' | 'archived';
+export type RecommendedNextAction =
+  | 'accept'
+  | 'reject'
+  | 'follow_up'
+  | 'book_site_visit'
+  | 'request_more_info';
 export type BookingStatus =
   | 'requested'
   | 'confirmed'
@@ -35,6 +41,10 @@ export interface BusinessProfile {
   phone: string;
   email: string;
   serviceArea: string;
+  servicesOffered: string;
+  jobsNotAccepted: string;
+  minimumJobValue: string;
+  websiteUrl: string;
   onboardingComplete: boolean;
 }
 
@@ -46,18 +56,36 @@ export interface Customer {
   address: string;
 }
 
-export interface Enquiry {
+export interface QualifiedJobSummary {
+  headline: string;
+  summary: string;
+  urgencyScore: number;
+  urgencyLabel: Urgency;
+  missingInformationWarnings: string[];
+  recommendedNextAction: RecommendedNextAction;
+  suggestedResponse: string;
+  highlights: string[];
+}
+
+export interface CustomerEnquiry {
   id: string;
   customerId: string;
   trade: TradeType;
+  tradeCategory?: TradeCategory;
   urgency: Urgency;
   preferredDateTime: string;
   description: string;
   photoUrls: string[];
-  extensionAnswers?: Record<string, string | boolean>;
+  rawAnswers: Record<string, string | boolean>;
+  extensionAnswers?: Record<string, string | boolean>; // Backward-compatible alias
+  intakeSessionId?: string;
+  serviceType?: string;
+  qualifiedSummary?: QualifiedJobSummary;
   status: EnquiryStatus;
   createdAt: string;
 }
+
+export type Enquiry = CustomerEnquiry;
 
 export interface Booking {
   id: string;
@@ -78,17 +106,40 @@ export interface SuggestedResponse {
   channel: 'email' | 'sms';
 }
 
+export interface IntakeSession {
+  id: string;
+  businessId: string;
+  businessName: string;
+  trade: TradeType;
+  serviceType?: string;
+  answers: Record<string, string | boolean>;
+  photoNames: string[];
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  customerAddress: string;
+  preferredDateTime: string;
+  notes: string;
+  submittedAt?: string;
+}
+
 export interface WebEnquiryPayload {
+  businessId?: string;
+  businessName?: string;
   name: string;
   phone: string;
   email: string;
   address: string;
   trade: TradeType;
+  serviceType?: string;
   urgency: Urgency;
   preferredDateTime: string;
   description: string;
   photoNames: string[];
-  extensionAnswers: Record<string, string | boolean>;
+  extensionAnswers?: Record<string, string | boolean>;
+  rawAnswers?: Record<string, string | boolean>;
+  qualifiedSummary?: QualifiedJobSummary;
+  intakeSessionId?: string;
 }
 
 export type TradeCategory =
@@ -103,23 +154,38 @@ export type TradeCategory =
 
 export type DynamicFieldType = 'boolean' | 'select' | 'text';
 
-export interface DynamicFormFieldDefinition {
+export interface DynamicFieldDefinition {
   id: string;
   label: string;
-  type: DynamicFieldType;
+  inputType: DynamicFieldType;
   required?: boolean;
   options?: string[];
   helperText?: string;
+  placeholder?: string;
+  appliesTo?: 'common' | 'trade';
 }
+
+export type DynamicFormFieldDefinition = DynamicFieldDefinition;
 
 export interface BusinessType {
   id: TradeType;
   name: string;
   category: TradeCategory;
-  formDefinition: {
-    subtitle: string;
-    extensionFields: DynamicFormFieldDefinition[];
+  servicesPerformed: string[];
+  commonFields: DynamicFieldDefinition[];
+  tradeFields: DynamicFieldDefinition[];
+  urgencyRules: Array<{
+    ifField: string;
+    equals: string | boolean;
+    scoreDelta: number;
+    reason: string;
+  }>;
+  photoHints: string[];
+  suggestedResponseTemplates: {
+    emergency: string;
+    standard: string;
   };
+  summaryRules: string[];
 }
 
 export const TRADE_TYPES: TradeType[] = [
@@ -184,3 +250,5 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   completed: 'Completed',
   cancelled: 'Cancelled',
 };
+
+export * from './intelligence';

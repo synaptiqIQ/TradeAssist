@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Chip } from 'react-native-paper';
+import { Button, Chip } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -45,6 +45,14 @@ export default function EnquiriesScreen() {
           </Chip>
         ))}
       </View>
+      <View style={styles.intakeAction}>
+        <Button
+          mode="outlined"
+          icon="robot"
+          onPress={() => router.push('/intake/index' as never)}>
+          Open Mock Intake Flow
+        </Button>
+      </View>
 
       <FlatList
         data={filteredEnquiries}
@@ -86,5 +94,9 @@ const styles = StyleSheet.create({
   list: {
     padding: 16,
     paddingBottom: 32,
+  },
+  intakeAction: {
+    paddingHorizontal: 16,
+    paddingBottom: 4,
   },
 });

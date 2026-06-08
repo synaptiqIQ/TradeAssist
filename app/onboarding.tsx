@@ -4,8 +4,11 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, HelperText, Text, TextInput } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BUSINESS_TYPES } from '@/data/businessTypes';
 import { useAppStore } from '@/store/useAppStore';
-import { TRADE_LABELS, TRADE_TYPES, TradeType } from '@/types';
+import { TRADE_LABELS, TradeType } from '@/types';
+
+const ONBOARDING_TRADES: TradeType[] = BUSINESS_TYPES.map((item) => item.id);
 
 export default function OnboardingScreen() {
   const onboardingComplete = useAppStore(
@@ -17,9 +20,18 @@ export default function OnboardingScreen() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [serviceArea, setServiceArea] = useState('');
+  const [servicesOffered, setServicesOffered] = useState('');
+  const [jobsNotAccepted, setJobsNotAccepted] = useState('');
+  const [minimumJobValue, setMinimumJobValue] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const isValid = name.trim() && phone.trim() && email.trim() && serviceArea.trim();
+  const isValid =
+    name.trim() &&
+    phone.trim() &&
+    email.trim() &&
+    serviceArea.trim() &&
+    servicesOffered.trim();
 
   useEffect(() => {
     if (onboardingComplete) {
@@ -37,6 +49,10 @@ export default function OnboardingScreen() {
       phone: phone.trim(),
       email: email.trim(),
       serviceArea: serviceArea.trim(),
+      servicesOffered: servicesOffered.trim(),
+      jobsNotAccepted: jobsNotAccepted.trim(),
+      minimumJobValue: minimumJobValue.trim(),
+      websiteUrl: websiteUrl.trim(),
     });
   };
 
@@ -65,7 +81,7 @@ export default function OnboardingScreen() {
           Primary trade
         </Text>
         <View style={styles.chipRow}>
-          {TRADE_TYPES.map((tradeType) => (
+          {ONBOARDING_TRADES.map((tradeType) => (
             <Chip
               key={tradeType}
               selected={trade === tradeType}
@@ -112,6 +128,46 @@ export default function OnboardingScreen() {
         {submitted && !serviceArea.trim() ? (
           <HelperText type="error">Service area is required</HelperText>
         ) : null}
+
+        <TextInput
+          label="Services offered"
+          mode="outlined"
+          placeholder="e.g. burst pipes, blocked drains, hot water"
+          value={servicesOffered}
+          onChangeText={setServicesOffered}
+          style={styles.input}
+        />
+        {submitted && !servicesOffered.trim() ? (
+          <HelperText type="error">Services offered is required</HelperText>
+        ) : null}
+
+        <TextInput
+          label="Jobs not accepted"
+          mode="outlined"
+          placeholder="e.g. no gas fitting"
+          value={jobsNotAccepted}
+          onChangeText={setJobsNotAccepted}
+          style={styles.input}
+        />
+
+        <TextInput
+          label="Minimum job value (placeholder)"
+          mode="outlined"
+          placeholder="e.g. 150"
+          value={minimumJobValue}
+          onChangeText={setMinimumJobValue}
+          style={styles.input}
+        />
+
+        <TextInput
+          label="Website URL (future analysis)"
+          mode="outlined"
+          autoCapitalize="none"
+          placeholder="https://example.com"
+          value={websiteUrl}
+          onChangeText={setWebsiteUrl}
+          style={styles.input}
+        />
 
         <Button mode="contained" onPress={handleSubmit} style={styles.button}>
           Get started

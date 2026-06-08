@@ -13,7 +13,7 @@ export default function WebEnquiryFormScreen() {
   const { trade: tradeParam } = useLocalSearchParams<{ trade: string }>();
   const trade = parseTradeParam(tradeParam);
   const businessType = getBusinessTypeById(trade);
-  const extensionFields = businessType.formDefinition.extensionFields;
+  const extensionFields = businessType.tradeFields;
   const addEnquiryFromWebForm = useAppStore((state) => state.addEnquiryFromWebForm);
 
   const [name, setName] = useState('');
@@ -33,7 +33,7 @@ export default function WebEnquiryFormScreen() {
       extensionFields.some((field) => {
         if (!field.required) return false;
         const value = extensionAnswers[field.id];
-        if (field.type === 'boolean') return typeof value !== 'boolean';
+        if (field.inputType === 'boolean') return typeof value !== 'boolean';
         return typeof value !== 'string' || value.trim() === '';
       }),
     [extensionAnswers, extensionFields],
@@ -68,6 +68,11 @@ export default function WebEnquiryFormScreen() {
       description: description.trim(),
       photoNames,
       extensionAnswers,
+      rawAnswers: extensionAnswers,
+      serviceType:
+        typeof extensionAnswers.serviceType === 'string'
+          ? extensionAnswers.serviceType
+          : undefined,
     });
     setSuccess(true);
   };
@@ -101,7 +106,7 @@ export default function WebEnquiryFormScreen() {
           {businessType.name} Enquiry
         </Text>
         <Text variant="bodyLarge" style={styles.subtitle}>
-          {businessType.formDefinition.subtitle}
+          Share the details below so we can qualify the job before we respond.
         </Text>
 
         <TextInput label="Full name" mode="outlined" value={name} onChangeText={setName} style={styles.input} />
@@ -163,11 +168,11 @@ export default function WebEnquiryFormScreen() {
               const showError =
                 submitted &&
                 field.required &&
-                (field.type === 'boolean'
+                (field.inputType === 'boolean'
                   ? typeof value !== 'boolean'
                   : typeof value !== 'string' || value.trim() === '');
 
-              if (field.type === 'boolean') {
+              if (field.inputType === 'boolean') {
                 return (
                   <View key={field.id} style={styles.dynamicFieldBlock}>
                     <Text variant="bodyMedium" style={styles.dynamicFieldLabel}>
@@ -195,7 +200,7 @@ export default function WebEnquiryFormScreen() {
                 );
               }
 
-              if (field.type === 'select') {
+              if (field.inputType === 'select') {
                 return (
                   <View key={field.id} style={styles.dynamicFieldBlock}>
                     <Text variant="bodyMedium" style={styles.dynamicFieldLabel}>
