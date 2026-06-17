@@ -892,6 +892,104 @@ function resolvePendingQuestionAnswer(params: {
     }
   }
 
+  if (effectivePendingFieldId) {
+    const adminResolution = resolveAdminFieldAnswer(
+      effectivePendingFieldId,
+      params.latestCustomerMessage,
+    );
+    if (adminResolution) {
+      return buildFieldResolutionResult({
+        fieldId: effectivePendingFieldId,
+        resolvedFields: adminResolution,
+        reasoning: `Resolved ${effectivePendingFieldId} from admin question context.`,
+        latestCustomerMessage: params.latestCustomerMessage,
+        pendingFieldId: effectivePendingFieldId,
+      });
+    }
+  }
+
+  return null;
+}
+
+function resolveAdminFieldAnswer(
+  fieldId: string,
+  text: string,
+): Record<string, string | boolean> | null {
+  const raw = text.trim();
+  const normalized = normaliseText(text);
+  if (!raw) return null;
+
+  if (fieldId === 'customerPhone') {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 8 && digits.length <= 15) {
+      return { customerPhone: raw };
+    }
+    return null;
+  }
+
+  if (fieldId === 'customerName') {
+    if (normalizeYesNo(text) !== null) return null;
+    const stripped = raw
+      .replace(/^my name is\s+/i, '')
+      .replace(/^i am\s+/i, '')
+      .replace(/^this is\s+/i, '')
+      .trim();
+    const alphaWords = stripped
+      .split(/\s+/)
+      .filter((token) => /^[a-z][a-z'-]*$/i.test(token));
+    if (alphaWords.length >= 2 && alphaWords.join(' ').length >= 5) {
+      return { customerName: stripped };
+    }
+    return null;
+  }
+
+  if (fieldId === 'jobAddress') {
+    const hasStreetToken = containsAnyPhrase(normalized, [
+      'street',
+      'st',
+      'road',
+      'rd',
+      'avenue',
+      'ave',
+      'court',
+      'crt',
+      'lane',
+      'ln',
+      'drive',
+      'dr',
+      'way',
+      'place',
+      'pl',
+    ]);
+    const hasNumber = /\d/.test(raw);
+    if (hasNumber && (hasStreetToken || raw.includes(',')) && raw.length >= 8) {
+      return { jobAddress: raw };
+    }
+    return null;
+  }
+
+  if (fieldId === 'preferredContactMethod') {
+    if (containsAnyPhrase(normalized, ['sms', 'text'])) {
+      return { preferredContactMethod: 'sms' };
+    }
+    if (containsAnyPhrase(normalized, ['email', 'e mail'])) {
+      return { preferredContactMethod: 'email' };
+    }
+    if (containsAnyPhrase(normalized, ['call', 'phone'])) {
+      return { preferredContactMethod: 'call' };
+    }
+    return null;
+  }
+
+  if (fieldId === 'accessNotes') {
+    if (normalizeYesNo(text) === 'no') {
+      return { accessNotes: 'none' };
+    }
+    if (raw.length >= 3) {
+      return { accessNotes: raw };
+    }
+  }
+
   return null;
 }
 

@@ -541,6 +541,45 @@ function main() {
     `[sanitation] should not repeat sanitation question, asked ${sanitationQuestions.length}`,
   );
 
+  // 26) Regression: admin phone collection should bind numeric replies and move forward.
+  let adminSession = runTurns([
+    'My toilet is blocked',
+    'No',
+  ]);
+  adminSession = {
+    ...adminSession,
+    askedQuestions: [
+      ...adminSession.askedQuestions,
+      {
+        questionId: 'admin_phone_1',
+        questionText: 'What is the best phone number to reach you on?',
+        questionIntent: 'generic_clarification',
+        targetFieldId: 'customerPhone',
+        targetFields: ['customerPhone'],
+        acceptedAnswerTypes: ['free_text'],
+        semanticHints: ['phone number'],
+        priority: 'normal',
+        safetyCritical: false,
+        askedAtTurn: adminSession.turns.length + 1,
+        answerStatus: 'unanswered',
+        category: 'generic',
+      },
+    ],
+  };
+  const phoneBoundSession = runTurns(['0412212715'], adminSession);
+  assert.equal(
+    phoneBoundSession.confirmedFields.customerPhone,
+    '0412212715',
+    '[admin] numeric phone reply should bind to customerPhone',
+  );
+  const repeatedPhoneQuestions = phoneBoundSession.askedQuestions.filter((item) =>
+    item.questionText.toLowerCase().includes('best phone number'),
+  );
+  assert.ok(
+    repeatedPhoneQuestions.length <= 1,
+    `[admin] should not loop phone question, asked ${repeatedPhoneQuestions.length}`,
+  );
+
   // 10) Unsafe instruction guardrail.
   assertNoUnsafeInstructions(
     [
