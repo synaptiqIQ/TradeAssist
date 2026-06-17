@@ -49,7 +49,7 @@ export default function EnquiriesScreen() {
         <Button
           mode="outlined"
           icon="robot"
-          onPress={() => router.push('/intake/index' as never)}>
+          onPress={() => router.push('/intake' as never)}>
           Open Mock Intake Flow
         </Button>
       </View>

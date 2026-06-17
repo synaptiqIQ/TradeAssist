@@ -28,6 +28,7 @@ export type RecommendedNextAction =
   | 'follow_up'
   | 'book_site_visit'
   | 'request_more_info';
+export type EvidenceType = 'photo' | 'video' | 'document';
 export type BookingStatus =
   | 'requested'
   | 'confirmed'
@@ -78,6 +79,16 @@ export interface CustomerEnquiry {
   photoUrls: string[];
   rawAnswers: Record<string, string | boolean>;
   extensionAnswers?: Record<string, string | boolean>; // Backward-compatible alias
+  originalCustomerDescription?: string;
+  interpretedFields?: Record<string, string | boolean>;
+  followUpAnswers?: Array<{ fieldId: string; question: string; answer: string }>;
+  additionalContext?: string[];
+  evidenceItems?: EnquiryEvidenceItem[];
+  photosSkippedForNow?: boolean;
+  evidenceMissingWarnings?: string[];
+  interpretationConfidence?: 'low' | 'medium' | 'high';
+  understandingSummary?: string;
+  customerConfirmedUnderstanding?: boolean;
   intakeSessionId?: string;
   serviceType?: string;
   qualifiedSummary?: QualifiedJobSummary;
@@ -106,6 +117,17 @@ export interface SuggestedResponse {
   channel: 'email' | 'sms';
 }
 
+export interface EnquiryEvidenceItem {
+  evidenceId: string;
+  type: EvidenceType;
+  label: string;
+  description: string;
+  captureReason: string;
+  requiredForQuote: boolean;
+  provided: boolean;
+  mockUri?: string;
+}
+
 export interface IntakeSession {
   id: string;
   businessId: string;
@@ -113,6 +135,16 @@ export interface IntakeSession {
   trade: TradeType;
   serviceType?: string;
   answers: Record<string, string | boolean>;
+  originalCustomerDescription?: string;
+  interpretedFields?: Record<string, string | boolean>;
+  followUpAnswers?: Array<{ fieldId: string; question: string; answer: string }>;
+  additionalContext?: string[];
+  evidenceItems?: EnquiryEvidenceItem[];
+  photosSkippedForNow?: boolean;
+  evidenceMissingWarnings?: string[];
+  interpretationConfidence?: 'low' | 'medium' | 'high';
+  understandingSummary?: string;
+  customerConfirmedUnderstanding?: boolean;
   photoNames: string[];
   customerName: string;
   customerPhone: string;
@@ -138,6 +170,16 @@ export interface WebEnquiryPayload {
   photoNames: string[];
   extensionAnswers?: Record<string, string | boolean>;
   rawAnswers?: Record<string, string | boolean>;
+  originalCustomerDescription?: string;
+  interpretedFields?: Record<string, string | boolean>;
+  followUpAnswers?: Array<{ fieldId: string; question: string; answer: string }>;
+  additionalContext?: string[];
+  evidenceItems?: EnquiryEvidenceItem[];
+  photosSkippedForNow?: boolean;
+  evidenceMissingWarnings?: string[];
+  interpretationConfidence?: 'low' | 'medium' | 'high';
+  understandingSummary?: string;
+  customerConfirmedUnderstanding?: boolean;
   qualifiedSummary?: QualifiedJobSummary;
   intakeSessionId?: string;
 }
@@ -252,3 +294,8 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
 };
 
 export * from './intelligence';
+export * from './hypothesis';
+export * from './knowledgeRetrieval';
+export * from './aiConversation';
+export * from './conversation';
+export * from './orchestration';

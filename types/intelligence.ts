@@ -1,3 +1,5 @@
+import { HypothesisReasoningResult } from './hypothesis';
+
 export type IndustryId = 'plumber' | 'electrician' | 'landscaper' | 'generic';
 
 export type CustomerChannel =
@@ -131,6 +133,12 @@ export interface SuggestedCustomerResponsePattern {
   goal: string;
   templateStyle: 'urgent' | 'standard' | 'follow_up' | 'quote_pathway';
   guidance: string[];
+  recommendedNextAction?:
+    | 'accept'
+    | 'reject'
+    | 'follow_up'
+    | 'book_site_visit'
+    | 'request_more_info';
 }
 
 export interface IndustryDistillation {
@@ -203,6 +211,23 @@ export interface AISummaryOutputTemplate {
   requiredKeys: string[];
 }
 
+export interface IssueTypeQualificationPlaybook {
+  issueType: string;
+  displayName: string;
+  issueSpecificQuestionFieldIds: string[];
+  urgencyRuleIds: string[];
+  photoGuidance: string[];
+  missingInformationRules: string[];
+  quoteReadinessRuleIds: string[];
+  suggestedResponsePatternScenarios: string[];
+  recommendedNextAction:
+    | 'accept'
+    | 'reject'
+    | 'follow_up'
+    | 'book_site_visit'
+    | 'request_more_info';
+}
+
 export interface BusinessIntelligenceConfig {
   businessTypeId: IndustryId;
   displayName: string;
@@ -219,6 +244,64 @@ export interface BusinessIntelligenceConfig {
   photoCaptureGuidelines: string[];
   suggestedCustomerResponsePatterns: SuggestedCustomerResponsePattern[];
   aiSummaryOutputTemplate: AISummaryOutputTemplate;
+  issueTypePlaybooks?: IssueTypeQualificationPlaybook[];
   agentPersonaReference: string;
   distillationReference: string;
+}
+
+export type InterpretationConfidence = 'low' | 'medium' | 'high';
+export type ConfidenceBand = 'high' | 'medium' | 'low' | 'unknown';
+
+export interface EvidenceSignal {
+  signalId: string;
+  label: string;
+  sourceText: string;
+  matchedKeywordOrPattern: string;
+  targetField: string;
+  supports: string;
+  weight: number;
+  reasoning: string;
+}
+
+export interface ContradictionSignal {
+  contradictionId: string;
+  label: string;
+  sourceText: string;
+  reasoning: string;
+  weight: number;
+}
+
+export interface InferredInterpretationSignal {
+  fieldId: string;
+  value: string | boolean;
+  confidence: number;
+  reason: string;
+}
+
+export interface NaturalLanguageInterpretationResult {
+  businessTypeId: IndustryId;
+  originalCustomerDescription: string;
+  inferredEnquiryType?: string;
+  inferredUrgency?: 'low' | 'medium' | 'high' | 'emergency';
+  interpretedFields: Record<string, string | boolean>;
+  additionalContext: string[];
+  missingInformation: string[];
+  missingFieldIds: string[];
+  confidence: InterpretationConfidence;
+  confidenceBand: ConfidenceBand;
+  evidenceSignals: EvidenceSignal[];
+  contradictionSignals: ContradictionSignal[];
+  inferredSignals: InferredInterpretationSignal[];
+  ambiguityNotes: string[];
+  classificationRationale: string[];
+  hypothesisReasoning?: HypothesisReasoningResult;
+  understandingSummary: string;
+}
+
+export interface FollowUpQuestionPlan {
+  nextBestQuestion: string;
+  reasonForQuestion: string;
+  targetFieldId: string;
+  priority: 'critical' | 'high' | 'normal' | 'optional';
+  safetyCritical: boolean;
 }

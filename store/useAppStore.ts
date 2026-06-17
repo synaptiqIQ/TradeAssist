@@ -93,6 +93,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     const enquiryId = `enq-${Date.now()}`;
     const intakeSessionId = payload.intakeSessionId ?? `session-${Date.now()}`;
     const rawAnswers = payload.rawAnswers ?? payload.extensionAnswers ?? {};
+    const evidenceItems = payload.evidenceItems ?? [];
+    const evidencePhotoUris = evidenceItems
+      .filter((item) => item.provided && item.mockUri && item.type === 'photo')
+      .map((item) => item.mockUri as string);
     const qualifiedSummary =
       payload.qualifiedSummary ??
       generateMockQualifiedSummary({
@@ -117,11 +121,24 @@ export const useAppStore = create<AppState>((set, get) => ({
       urgency: payload.urgency,
       preferredDateTime: payload.preferredDateTime,
       description: payload.description,
-      photoUrls: payload.photoNames.map(
-        (name, index) => `https://picsum.photos/seed/${name}-${index}/200`,
-      ),
+      photoUrls:
+        evidencePhotoUris.length > 0
+          ? evidencePhotoUris
+          : payload.photoNames.map(
+              (name, index) => `https://picsum.photos/seed/${name}-${index}/200`,
+            ),
       rawAnswers,
       extensionAnswers: payload.extensionAnswers ?? rawAnswers,
+      originalCustomerDescription: payload.originalCustomerDescription,
+      interpretedFields: payload.interpretedFields,
+      followUpAnswers: payload.followUpAnswers,
+      additionalContext: payload.additionalContext,
+      evidenceItems,
+      photosSkippedForNow: payload.photosSkippedForNow,
+      evidenceMissingWarnings: payload.evidenceMissingWarnings,
+      interpretationConfidence: payload.interpretationConfidence,
+      understandingSummary: payload.understandingSummary,
+      customerConfirmedUnderstanding: payload.customerConfirmedUnderstanding,
       intakeSessionId,
       serviceType: payload.serviceType,
       qualifiedSummary,
@@ -137,6 +154,16 @@ export const useAppStore = create<AppState>((set, get) => ({
       trade: payload.trade,
       serviceType: payload.serviceType,
       answers: rawAnswers,
+      originalCustomerDescription: payload.originalCustomerDescription,
+      interpretedFields: payload.interpretedFields,
+      followUpAnswers: payload.followUpAnswers,
+      additionalContext: payload.additionalContext,
+      evidenceItems,
+      photosSkippedForNow: payload.photosSkippedForNow,
+      evidenceMissingWarnings: payload.evidenceMissingWarnings,
+      interpretationConfidence: payload.interpretationConfidence,
+      understandingSummary: payload.understandingSummary,
+      customerConfirmedUnderstanding: payload.customerConfirmedUnderstanding,
       photoNames: payload.photoNames,
       customerName: payload.name,
       customerPhone: payload.phone,

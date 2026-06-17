@@ -1,0 +1,28 @@
+{
+  "id": "sample-completed-interaction",
+  "description": "Sample input for completed interaction quality checks.",
+  "businessTypeId": "plumber",
+  "mode": "deterministic_only",
+  "transcript": [
+    { "customer": "My toilet is blocked and draining slowly." },
+    { "customer": "No" }
+  ],
+  "expected": {
+    "requiredFacts": {
+      "overflowStatus": "none_or_unknown",
+      "outsideOverflowActive": false
+    },
+    "safetyFlags": [],
+    "leadingHypotheses": ["unknown insufficient information"],
+    "finalLeadQuality": {
+      "completionStatus": "waiting_for_evidence",
+      "technicalQualificationStatus": "incomplete",
+      "adminQualificationStatus": "incomplete",
+      "overallLeadStatus": "collecting_technical",
+      "suggestedBusinessAction": "request_more_evidence",
+      "minQualityScore": 70,
+      "maxRepeatedQuestions": 1,
+      "maxUnsafeStatements": 0
+    }
+  }
+}

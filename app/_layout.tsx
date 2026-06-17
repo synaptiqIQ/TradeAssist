@@ -40,6 +40,14 @@ export default function RootLayout() {
           name="intake/index"
           options={{ title: 'Customer Intake Flow' }}
         />
+        <Stack.Screen
+          name="dev/reasoning-playground"
+          options={{ title: 'Reasoning Playground' }}
+        />
+        <Stack.Screen
+          name="dev/conversation-playground"
+          options={{ title: 'Conversation Playground' }}
+        />
         <Stack.Screen name="enquiry/[id]" options={{ title: 'Enquiry' }} />
         <Stack.Screen name="booking/[id]" options={{ title: 'Booking' }} />
         <Stack.Screen name="customer/[id]" options={{ title: 'Customer' }} />

@@ -24,6 +24,18 @@ npm install
 npm run web
 ```
 
+## Run AI live playground
+
+1. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`.
+2. Run:
+
+```bash
+npm run dev:ai
+```
+
+3. Open [http://localhost:8091/dev/conversation-playground](http://localhost:8091/dev/conversation-playground)
+4. Select `ai_live` mode in the playground.
+
 Or start the dev server and choose a platform:
 
 ```bash
@@ -74,6 +86,7 @@ utils/         Date formatting helpers
 - React Native Paper
 - Zustand
 - Mock data (no backend)
+- Local AI dev server (`express`, `openai`, `zod`)
 
 ## Out of scope (MVP)
 
